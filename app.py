@@ -168,7 +168,7 @@ class TransactionStorage(ABC):
         pass
 
     @abstractmethod
-    def list_for_balance(self, balance_id: str) -> TransactionHistory:
+    def get_transaction_history(self, balance_id: str) -> TransactionHistory:
         pass
 
 
