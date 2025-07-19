@@ -31,6 +31,8 @@ class Transaction:
     type: TransactionType
     amount: Decimal
     balance_id: str
+    # Номер ML задачи
+    task_id: str
     timestamp: datetime
 
 
@@ -55,6 +57,7 @@ class Role(Enum):
 class Account:
     id: str
     name: str
+    email: str
     role: Role
     creation_date: datetime
     hashed_password: str
@@ -173,7 +176,7 @@ class TransactionStorage(ABC):
 
 
 # Локальное хранилище для аккаунта, пока не реализовали настоящий Storage
-class LocalAccountStorage(BalanceStorage):
+class LocalAccountStorage(AccountStorage):
     # Создаем аккаунт и возвращаем его id
     def create(self, account: Account) -> str:
         pass
@@ -232,7 +235,7 @@ class WithdrawBalanceUseCase:
             type=TransactionType.CREDIT,
             amount=-amount,
             balance_id=new_balance.id,
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(),
         )
         self.__transaction_storage.save(transaction)
 
