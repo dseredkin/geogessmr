@@ -247,7 +247,7 @@ class GuessGeoUseCase:
         return Country(result)
 
 
-# Общий класс для того, чтообы валидировать данные для входа
+# Общий класс для того, чтообы валидировать данные для регистрации
 class CredentialsValidator(ABC):
 
     @abstractmethod
