@@ -287,7 +287,8 @@ class RegisterAccountUseCase:
 
         account = Account(
             id="123",
-            name=credentials.email,
+            email=credentials.email,
+            name="SomeUser",
             hashed_password=self.__hasher.hash(credentials.password),
             role=Role.USER,
             creation_date=datetime.now(),
