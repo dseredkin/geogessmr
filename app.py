@@ -214,6 +214,7 @@ class TopUpBalanceUseCase:
             id="123",
             type=TransactionType.DEPOSIT,
             amount=amount,
+            task_id="",
             balance_id=new_balance.id,
             timestamp=datetime.now(),
         )
@@ -234,6 +235,7 @@ class WithdrawBalanceUseCase:
             id="123",
             type=TransactionType.CREDIT,
             amount=-amount,
+            task_id="",
             balance_id=new_balance.id,
             timestamp=datetime.now(),
         )
