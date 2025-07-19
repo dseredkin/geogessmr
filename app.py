@@ -91,7 +91,7 @@ class TaskStatus(Enum):
 
 
 # Фоновая задача, связанная с инференсом ML‑модели
-@dataclass
+@dataclass(frozen=True)
 class MLTask:
     id: str
     user_id: str
