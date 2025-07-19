@@ -82,7 +82,6 @@ class AuthToken:
     value: str
     expires_at: datetime
 
-# Фоновая задача, связанная с инференсом ML‑модели
 
 class TaskStatus(Enum):
     PENDING = 1
@@ -90,14 +89,18 @@ class TaskStatus(Enum):
     SUCCEEDED = 3
     FAILED = 4
 
+
+# Фоновая задача, связанная с инференсом ML‑модели
 @dataclass
 class MLTask:
     id: str
-    user_id: str  # владелец задачи
+    user_id: str
+    image_id: str
+    model_name: str
     created_at: datetime
-    status: TaskStatus = TaskStatus.PENDING
-    model_name: Optional[str] = None  # например, "StreetClip"
-    result: Optional[Prediction] = None
+    status: TaskStatus
+    result: Prediction
+
 
 # Любая модель для определения местоположения должна реализовать этот абстрактный класс
 class GeoRecognitionModel(ABC):
@@ -114,7 +117,7 @@ class StreetClipModel(GeoRecognitionModel):
         pass
 
 
-# Делает какое-нибудь хэширование, чтобы пароль не хранился в пустом виде
+# Делает какое-нибудь хэширование, чтобы пароль не хранился в открытом виде
 class PasswordHasher(ABC):
     @abstractmethod
     def hash(self, plain_password: str) -> str:
@@ -196,18 +199,14 @@ class LocalBalanceStorage(BalanceStorage):
 
 
 class TopUpBalanceUseCase:
-    def __init__(
-            self,
-            balance_storage: BalanceStorage,
-            transaction_storage: TransactionStorage,
-    ):
-        self.balance_storage = balance_storage
-        self.transaction_storage = transaction_storage
+    def __init__(self, balance_storage: BalanceStorage, transaction_storage: TransactionStorage):
+        self.__balance_storage = balance_storage
+        self.__transaction_storage = transaction_storage
 
     def execute(self, amount: Decimal, user_id: str) -> None:
-        balance = self.balance_storage.retrieve(user_id)
+        balance = self.__balance_storage.retrieve(user_id)
         new_balance = replace(balance, amount=balance.amount + amount)
-        self.balance_storage.save(new_balance=new_balance)
+        self.__balance_storage.save(new_balance=new_balance)
 
         transaction = Transaction(
             id="123",
@@ -216,18 +215,18 @@ class TopUpBalanceUseCase:
             balance_id=new_balance.id,
             timestamp=datetime.now(),
         )
-        self.transaction_storage.save(transaction)
+        self.__transaction_storage.save(transaction)
 
 
 class WithdrawBalanceUseCase:
     def __init__(self, balance_storage: BalanceStorage, transaction_storage: TransactionStorage):
-        self.balance_storage = balance_storage
-        self.transaction_storage = transaction_storage
+        self.__balance_storage = balance_storage
+        self.__transaction_storage = transaction_storage
 
     def execute(self, amount: Decimal, user_id: str) -> None:
-        balance = self.balance_storage.retrieve(user_id)
+        balance = self.__balance_storage.retrieve(user_id)
         new_balance = replace(balance, amount=balance.amount - amount)
-        self.balance_storage.save(new_balance=new_balance)
+        self.__balance_storage.save(new_balance=new_balance)
 
         transaction = Transaction(
             id="123",
@@ -236,15 +235,15 @@ class WithdrawBalanceUseCase:
             balance_id=new_balance.id,
             timestamp=datetime.utcnow(),
         )
-        self.transaction_storage.save(transaction)
+        self.__transaction_storage.save(transaction)
 
 
 class GuessGeoUseCase:
     def __init__(self, model: GeoRecognitionModel):
-        self.model = model
+        self.__model = model
 
     def execute(self, image: Image) -> Country:
-        result = self.model.predict(image=image).country_name
+        result = self.__model.predict(image=image).country_name
         return Country(result)
 
 
@@ -270,40 +269,35 @@ class PasswordValidator(CredentialsValidator):
 
 class RegisterAccountUseCase:
 
-    def __init__(
-            self,
-            account_storage: AccountStorage,
-            balance_storage: BalanceStorage,
-            password_hasher: PasswordHasher,
-            validators: list[CredentialsValidator],
-    ):
-        self._accounts = account_storage
-        self._balances = balance_storage
-        self._hasher = password_hasher
-        self._validators = validators
+    def __init__(self, account_storage: AccountStorage, balance_storage: BalanceStorage,
+                 password_hasher: PasswordHasher, validators: list[CredentialsValidator]):
+        self.__accounts = account_storage
+        self.__balances = balance_storage
+        self.__hasher = password_hasher
+        self.__validators = validators
 
     def execute(self, credentials: Credentials) -> Account:
-        for validator in self._validators:
+        for validator in self.__validators:
             validator.validate(credentials)
 
-        if self._accounts.find_by_email(credentials.email):
+        if self.__accounts.find_by_email(credentials.email):
             raise ValueError("Пользователь уже существует")
 
         account = Account(
             id="123",
             name=credentials.email,
-            hashed_password=self._hasher.hash(credentials.password),
+            hashed_password=self.__hasher.hash(credentials.password),
             role=Role.USER,
             creation_date=datetime.now(),
         )
-        self._accounts.save(account)
+        self.__accounts.save(account)
 
         balance = Balance(
             id="123",
             owner_id=account.id,
             amount=Decimal("123")
         )
-        self._balances.save(balance)
+        self.__balances.save(balance)
 
         return account
 
@@ -311,10 +305,11 @@ class RegisterAccountUseCase:
 class LoginAccountUseCase:
 
     def __init__(self, account_storage: AccountStorage, password_hasher: PasswordHasher, token_provider: TokenProvider):
-        self._accounts = account_storage
-        self._hasher = password_hasher
-        self._tokens = token_provider
+        self.__accounts = account_storage
+        self.__hasher = password_hasher
+        self.__tokens = token_provider
 
     def execute(self, credentials: Credentials) -> AuthToken:
-        account = self._accounts.find_by_email(credentials.email)
-        return self._tokens.create(account.id)
+        account = self.__accounts.find_by_email(credentials.email)
+        # TODO проверка пароля
+        return self.__tokens.create(account.id)
