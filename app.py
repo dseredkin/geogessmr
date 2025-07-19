@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import Enum
+from typing import Optional
 
 
 # Условия работы на платформе для пользователей
@@ -81,6 +82,22 @@ class AuthToken:
     value: str
     expires_at: datetime
 
+# Фоновая задача, связанная с инференсом ML‑модели
+
+class TaskStatus(Enum):
+    PENDING = 1
+    RUNNING = 2
+    SUCCEEDED = 3
+    FAILED = 4
+
+@dataclass
+class MLTask:
+    id: str
+    user_id: str  # владелец задачи
+    created_at: datetime
+    status: TaskStatus = TaskStatus.PENDING
+    model_name: Optional[str] = None  # например, "StreetClip"
+    result: Optional[Prediction] = None
 
 # Любая модель для определения местоположения должна реализовать этот абстрактный класс
 class GeoRecognitionModel(ABC):
