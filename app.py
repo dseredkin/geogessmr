@@ -102,21 +102,21 @@ class MLTask:
     model_name: str
     created_at: datetime
     status: TaskStatus
-    result: Prediction | None = None
+    result: Prediction = None
 
 
 @dataclass(frozen=True)
 class RecognitionHistoryItem:
     id: str
     user_id: str
-    image_id: str
-    model_name: str
-    created_at: datetime
+    task: MLTask
     transaction_id: str
-    is_successful: bool
     # Будем использовать timeit или какой-то другой механизм, чтобы замерять скорость работы
     execution_time_ms: int
-    result: Prediction | None
+
+    @property
+    def is_successful(self) -> bool:
+        return self.task.status is TaskStatus.SUCCEEDED
 
 
 @dataclass(frozen=True)
