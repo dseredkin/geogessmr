@@ -9,6 +9,7 @@ from enum import Enum
 # Условия работы на платформе для пользователей
 @dataclass(frozen=True)
 class Condition:
+    user_id: str
     # цена в валюте баланса, можно было бы выделить еще Currency/Money,
     # но пускай валюта будет виртуальная и одна
     cost_per_request: Decimal
@@ -101,13 +102,32 @@ class MLTask:
     model_name: str
     created_at: datetime
     status: TaskStatus
-    result: Prediction
+    result: Prediction | None = None
+
+
+@dataclass(frozen=True)
+class RecognitionHistoryItem:
+    id: str
+    user_id: str
+    image_id: str
+    model_name: str
+    created_at: datetime
+    transaction_id: str
+    is_successful: bool
+    # Будем использовать timeit или какой-то другой механизм, чтобы замерять скорость работы
+    execution_time_ms: int
+    result: Prediction | None
+
+
+@dataclass(frozen=True)
+class RecognitionHistory:
+    items: list[RecognitionHistoryItem]
 
 
 # Любая модель для определения местоположения должна реализовать этот абстрактный класс
 class GeoRecognitionModel(ABC):
 
-    # Метод тоже возвращать название страны для входящих данных
+    # Метод должен возвращать название страны для входящих данных
     @abstractmethod
     def predict(self, image: Image) -> Prediction:
         pass
@@ -162,6 +182,17 @@ class AccountStorage(ABC):
 
     @abstractmethod
     def find_by_email(self, email: str) -> Account | None:
+        pass
+
+
+class RecognitionHistoryStorage(ABC):
+    @abstractmethod
+    def save(self, item: RecognitionHistoryItem) -> str:
+        pass
+
+    # Получить историю, возможно, с фильтрацией по user id, если надо получить для конкретных пользователей
+    @abstractmethod
+    def get_history(self, user_ids: list[str]) -> RecognitionHistory:
         pass
 
 
