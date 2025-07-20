@@ -23,18 +23,21 @@ class Country:
 
 class TransactionType(Enum):
     CREDIT = 1
-    DEPOSIT = 2
+    DEBIT = 2
 
 
 @dataclass(frozen=True)
 class Transaction:
     id: str
-    type: TransactionType
     amount: Decimal
     balance_id: str
     # Номер ML задачи
     task_id: str
     timestamp: datetime
+
+    @property
+    def transaction_type(self) -> TransactionType:
+        return TransactionType.DEBIT if self.amount < 0 else TransactionType.CREDIT
 
 
 @dataclass(frozen=True)
@@ -243,7 +246,6 @@ class TopUpBalanceUseCase:
 
         transaction = Transaction(
             id="123",
-            type=TransactionType.DEPOSIT,
             amount=amount,
             task_id="",
             balance_id=new_balance.id,
@@ -264,7 +266,6 @@ class WithdrawBalanceUseCase:
 
         transaction = Transaction(
             id="123",
-            type=TransactionType.CREDIT,
             amount=-amount,
             task_id="",
             balance_id=new_balance.id,
