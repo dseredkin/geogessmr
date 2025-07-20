@@ -11,3 +11,8 @@
 
 Предсказания будут производиться с помощью модели:
 https://huggingface.co/geolocal/StreetCLIP
+
+## Как запустить сервис
+* Заполнить .env файл из шаблона .env.template и заполнить
+* Выполнить docker compose build
+* Выполнить docker compose up
