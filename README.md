@@ -13,6 +13,6 @@
 https://huggingface.co/geolocal/StreetCLIP
 
 ## Как запустить сервис
-* Заполнить .env файл из шаблона .env.template и заполнить
+* Заполнить .env файл из шаблона .env.template
 * Выполнить docker compose build
 * Выполнить docker compose up
