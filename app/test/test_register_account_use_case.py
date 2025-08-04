@@ -2,14 +2,15 @@ import pytest
 from adapter.model.account_table import AccountTable
 from model.account import Role
 from model.credentials import Credentials
+from model.jwt_token import JWTToken
 from usecase.register_account_use_case import RegisterAccountUseCase
 
 
 class TestRegisterAccountUseCase:
 
     @pytest.fixture
-    def use_case(self, account_repository, password_hasher):
-        return RegisterAccountUseCase(account_repository, password_hasher)
+    def use_case(self, account_repository, balance_repository, condition_repository, transaction_repository, password_hasher, jwt_service):
+        return RegisterAccountUseCase(account_repository, balance_repository, condition_repository, transaction_repository, password_hasher, jwt_service)
 
     def test_register_new_user(self, use_case, session):
         credentials = Credentials(
@@ -17,7 +18,11 @@ class TestRegisterAccountUseCase:
             password="MySecretP@ss2024"
         )
 
-        use_case.execute(credentials)
+        jwt_token = use_case.execute(credentials)
+
+        assert isinstance(jwt_token, JWTToken)
+        assert jwt_token.token is not None
+        assert jwt_token.user_id is not None
 
         user_in_db = session.query(AccountTable).filter_by(email="alex.kozhevnikov@gmail.com").first()
         assert user_in_db is not None
@@ -32,7 +37,7 @@ class TestRegisterAccountUseCase:
 
         use_case.execute(credentials)
 
-        with pytest.raises(ValueError, match="Пользователь уже существует"):
+        with pytest.raises(ValueError, match="User already exists"):
             use_case.execute(credentials)
 
         count = session.query(AccountTable).filter_by(email=email).count()

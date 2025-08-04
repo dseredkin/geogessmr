@@ -8,4 +8,6 @@ RUN pip install --upgrade pip && pip install -r /app/requirements.txt
 
 COPY ./ /app
 
+RUN mkdir -p /app/storage/images
+
 CMD ["python", "main.py"]

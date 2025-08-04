@@ -2,7 +2,7 @@ from datetime import datetime
 
 from interface.balance_repository_interface import BalanceRepositoryInterface
 from interface.condition_repository_interface import ConditionRepositoryInterface
-from interface.geo_recognition_interface import GeoRecongitionInterface as GeoRecognitionModel
+from interface.geo_recognition_interface import GeoRecognitionInterface as GeoRecognitionModel
 from interface.ml_task_repository_interface import MLTaskRepositoryInterface
 from interface.transaction_repository_interface import TransactionRepositoryInterface
 from model.balance import Balance
@@ -29,14 +29,14 @@ class GuessGeoUseCase:
     def execute(self, user_id: int, image: Image) -> Country:
         condition = self._condition_repository.get_by_user_id(user_id)
         if not condition:
-            raise ValueError("Условия пользователя не найдены")
+            raise ValueError("User conditions not found")
 
         balance = self._balance_repository.get_by_owner_id(user_id)
         if not balance:
-            raise ValueError("Баланс пользователя не найден")
+            raise ValueError("User balance not found")
 
         if balance.amount < condition.cost_per_request:
-            raise ValueError("Недостаточно средств для выполнения запроса")
+            raise ValueError("Insufficient funds to execute request")
 
         ml_task = MLTask(
             user_id=user_id,

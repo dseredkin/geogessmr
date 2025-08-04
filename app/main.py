@@ -1,128 +1,77 @@
 import logging
 from contextlib import asynccontextmanager
-from functools import lru_cache
 from typing import Dict
 
 import uvicorn
-from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from adapter.model.base import Base
-from adapter.repository.account_repository import AccountRepository
-from adapter.repository.balance_repository import BalanceRepository
-from adapter.repository.condition_repository import ConditionRepository
-from adapter.repository.transaction_repository import TransactionRepository
-from interface.account_repository_interface import AccountRepositoryInterface
-from interface.balance_repository_interface import BalanceRepositoryInterface
-from interface.condition_repository_interface import ConditionRepositoryInterface
-from interface.transaction_repository_interface import TransactionRepositoryInterface
-from model.credentials import Credentials
-from service.password_hasher import PasswordHasher
-from settings import Settings
-from usecase.register_account_use_case import RegisterAccountUseCase
+from di.dependencies import get_engine, get_settings
+from api.routers import auth, balance, prediction, admin
+from api.middleware.logging import LoggingMiddleware
+from api.exceptions.handlers import register_exception_handlers
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s — %(name)s — %(levelname)s — %(message)s")
 logger = logging.getLogger(__name__)
-
-
-@lru_cache
-def get_settings() -> Settings:
-    return Settings()
-
-
-@lru_cache
-def get_engine():
-    s = get_settings()
-    db_url = f"postgresql://{s.postgres_user}:{s.postgres_password}@{s.postgres_host}:{s.postgres_port}/{s.postgres_db}"
-    return create_engine(db_url, pool_pre_ping=True)
-
-
-@lru_cache
-def get_sessionmaker():
-    return sessionmaker(bind=get_engine())
-
-
-def get_account_repository(session_factory=Depends(get_sessionmaker)) -> AccountRepositoryInterface:
-    return AccountRepository(session_factory)
-
-
-def get_balance_repository(session_factory=Depends(get_sessionmaker)) -> BalanceRepositoryInterface:
-    return BalanceRepository(session_factory)
-
-
-def get_transaction_repository(session_factory=Depends(get_sessionmaker)) -> TransactionRepositoryInterface:
-    return TransactionRepository(session_factory)
-
-
-def get_condition_repository(session_factory=Depends(get_sessionmaker)) -> ConditionRepositoryInterface:
-    return ConditionRepository(session_factory)
-
-
-def get_password_hasher() -> PasswordHasher:
-    return PasswordHasher()
-
-
-def get_register_usecase(
-        repo: AccountRepositoryInterface = Depends(get_account_repository),
-        hasher: PasswordHasher = Depends(get_password_hasher),
-) -> RegisterAccountUseCase:
-    return RegisterAccountUseCase(repo, hasher)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
         Base.metadata.create_all(get_engine())
-    except Exception:
-        logger.exception("Failed to initialize demo data")
+        logger.info("Database tables created successfully")
+    except Exception as e:
+        logger.exception("Failed to initialize database")
     yield
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    title="ML Service API",
+    description="API for machine learning service with geo-recognition",
+    version="1.0.0",
+    lifespan=lifespan
+)
 
+app.add_middleware(LoggingMiddleware)
 
-class SignUpRequest(BaseModel):
-    email: str
-    password: str
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+register_exception_handlers(app)
+api_prefix = "/api/v1"
+app.include_router(auth.router, prefix=api_prefix)
+app.include_router(balance.router, prefix=api_prefix)
+app.include_router(prediction.router, prefix=api_prefix)
+app.include_router(admin.router, prefix=api_prefix)
 
 
 @app.get("/health")
 async def health_check() -> Dict[str, str]:
-    logger.info("health_check ok")
+    logger.info("Health check requested")
     return {"status": "healthy"}
 
 
-@app.post("/sign_in")
-async def sign_in(req: SignUpRequest, usecase: RegisterAccountUseCase = Depends(get_register_usecase)):
-    try:
-        credentials = Credentials(email=str(req.email), password=req.password)
-        usecase.execute(credentials)
-        return {"message": "Пользователь успешно добавлен"}
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-
-@app.post("/sign_up")
-async def sign_up(req: SignUpRequest, usecase: RegisterAccountUseCase = Depends(get_register_usecase)):
-    try:
-        credentials = Credentials(email=str(req.email), password=req.password)
-        account = usecase.execute(credentials)
-        # TODO: Пока что возвращаем просто пользователя, в следующем задании добавить токены, когда появится
-        # взаимодействие
-        return {"id": account.id, "email": account.email, "name": account.name, "role": account.role.name}
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-
-@app.exception_handler(HTTPException)
-async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
-    logger.warning("HTTPException: %s %s", exc.detail, request.url)
-    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+@app.get("/")
+async def root():
+    return {
+        "message": "ML Service API",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "health": "/health"
+    }
 
 
 if __name__ == "__main__":
     s = get_settings()
-    uvicorn.run(s.app_name, host=s.app_host, port=s.app_port, reload=s.app_reload)
+    uvicorn.run(
+        "main:app",
+        host=s.app_host or "0.0.0.0",
+        port=s.app_port or 8000,
+        reload=s.app_reload or True
+    )

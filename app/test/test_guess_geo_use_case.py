@@ -70,13 +70,13 @@ class TestGuessGeoUseCase:
     def test_user_condition_not_found(self, guess_geo_use_case, sample_image):
         user_id = 999
 
-        with pytest.raises(ValueError, match="Условия пользователя не найдены"):
+        with pytest.raises(ValueError, match="User conditions not found"):
             guess_geo_use_case.execute(user_id, sample_image)
 
     def test_user_balance_not_found(self, guess_geo_use_case, sample_condition, sample_image):
         user_id = 1
 
-        with pytest.raises(ValueError, match="Баланс пользователя не найден"):
+        with pytest.raises(ValueError, match="User balance not found"):
             guess_geo_use_case.execute(user_id, sample_image)
 
     def test_insufficient_balance(self, guess_geo_use_case, sample_condition, sample_image, balance_repository,
@@ -91,7 +91,7 @@ class TestGuessGeoUseCase:
         session.add(balance_table)
         session.commit()
 
-        with pytest.raises(ValueError, match="Недостаточно средств для выполнения запроса"):
+        with pytest.raises(ValueError, match="Insufficient funds to execute request"):
             guess_geo_use_case.execute(user_id, sample_image)
 
     def test_model_prediction_failure(self, guess_geo_use_case, sample_condition,
