@@ -36,28 +36,28 @@ class TestWithdrawBalanceUseCase:
         user_id = 1
         withdrawal_amount = Decimal("0.00")
 
-        with pytest.raises(ValueError, match="Сумма снятия должна быть больше нуля"):
+        with pytest.raises(ValueError, match="Withdrawal amount must be greater than zero"):
             withdraw_use_case.execute(withdrawal_amount, user_id)
 
     def test_withdrawal_negative_amount_fails(self, withdraw_use_case, sample_balance):
         user_id = 1
         withdrawal_amount = Decimal("-10.00")
 
-        with pytest.raises(ValueError, match="Сумма снятия должна быть больше нуля"):
+        with pytest.raises(ValueError, match="Withdrawal amount must be greater than zero"):
             withdraw_use_case.execute(withdrawal_amount, user_id)
 
     def test_withdrawal_user_balance_not_found(self, withdraw_use_case):
         user_id = 999
         withdrawal_amount = Decimal("50.00")
 
-        with pytest.raises(ValueError, match="Баланс пользователя не найден"):
+        with pytest.raises(ValueError, match="User balance not found"):
             withdraw_use_case.execute(withdrawal_amount, user_id)
 
     def test_withdrawal_insufficient_funds(self, withdraw_use_case, sample_balance):
         user_id = 1
         withdrawal_amount = Decimal("150.00")
 
-        with pytest.raises(ValueError, match="Недостаточно средств"):
+        with pytest.raises(ValueError, match="Insufficient funds"):
             withdraw_use_case.execute(withdrawal_amount, user_id)
 
     def test_withdrawal_exact_balance_amount(self, withdraw_use_case, sample_balance, balance_repository):

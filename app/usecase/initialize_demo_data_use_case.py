@@ -4,9 +4,11 @@ from typing import Optional
 
 from interface.account_repository_interface import AccountRepositoryInterface
 from interface.balance_repository_interface import BalanceRepositoryInterface
+from interface.condition_repository_interface import ConditionRepositoryInterface
 from interface.transaction_repository_interface import TransactionRepositoryInterface
 from model.account import Account, Role
 from model.balance import Balance
+from model.condition import Condition
 from model.transaction import Transaction
 from service.password_hasher import PasswordHasher
 from settings import Settings
@@ -17,12 +19,14 @@ class InitializeDemoDataUseCase:
             self,
             account_repo: AccountRepositoryInterface,
             balance_repo: BalanceRepositoryInterface,
+            condition_repo: ConditionRepositoryInterface,
             transaction_repo: TransactionRepositoryInterface,
             password_hasher: PasswordHasher,
             settings: Settings,
     ):
         self.account_repo = account_repo
         self.balance_repo = balance_repo
+        self.condition_repo = condition_repo
         self.transaction_repo = transaction_repo
         self.password_hasher = password_hasher
         self.settings = settings
@@ -65,12 +69,22 @@ class InitializeDemoDataUseCase:
         self.transaction_repo.add_transaction(Transaction(
             amount=Decimal("1000.00"),
             balance_id=admin_balance_id,
-            task_id=0,
+            task_id=None,
             timestamp=now,
         ))
         self.transaction_repo.add_transaction(Transaction(
             amount=Decimal("100.00"),
             balance_id=user_balance_id,
-            task_id=0,
+            task_id=None,
             timestamp=now,
         ))
+
+        if not self.condition_repo.get_by_user_id(admin.id):
+            admin_condition = Condition(user_id=admin.id, cost_per_request=Decimal("0.50"),
+                                        max_request_count_per_month=1000)
+            self.condition_repo.add_condition(admin_condition)
+
+        if not self.condition_repo.get_by_user_id(user.id):
+            user_condition = Condition(user_id=user.id, cost_per_request=Decimal("1.00"),
+                                       max_request_count_per_month=100)
+            self.condition_repo.add_condition(user_condition)

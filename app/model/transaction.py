@@ -13,8 +13,7 @@ class TransactionType(Enum):
 class Transaction:
     amount: Decimal
     balance_id: int
-    # Номер ML задачи
-    task_id: int
+    task_id: int | None
     timestamp: datetime
     id: int | None = None
 

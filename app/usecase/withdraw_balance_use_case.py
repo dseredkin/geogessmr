@@ -14,14 +14,14 @@ class WithdrawBalanceUseCase:
 
     def execute(self, amount: Decimal, user_id: int) -> None:
         if amount <= 0:
-            raise ValueError("Сумма снятия должна быть больше нуля")
+            raise ValueError("Withdrawal amount must be greater than zero")
 
         balance = self._balance_repository.get_by_owner_id(user_id)
         if not balance:
-            raise ValueError("Баланс пользователя не найден")
+            raise ValueError("User balance not found")
 
         if balance.amount < amount:
-            raise ValueError("Недостаточно средств")
+            raise ValueError("Insufficient funds")
 
         new_balance_amount = balance.amount - amount
         self._balance_repository.update_amount(balance.id, new_balance_amount)

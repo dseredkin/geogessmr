@@ -19,11 +19,12 @@ class TestInitializeDemoDataUseCase:
         return settings
 
     @pytest.fixture
-    def initialize_use_case(self, account_repository, balance_repository,
+    def initialize_use_case(self, account_repository, balance_repository, condition_repository,
                             transaction_repository, password_hasher, settings):
         return InitializeDemoDataUseCase(
             account_repo=account_repository,
             balance_repo=balance_repository,
+            condition_repo=condition_repository,
             transaction_repo=transaction_repository,
             password_hasher=password_hasher,
             settings=settings

@@ -19,3 +19,15 @@ class ConditionRepository(ConditionRepositoryInterface):
                 cost_per_request=row.cost_per_request,
                 max_request_count_per_month=row.max_request_count_per_month
             )
+
+    def add_condition(self, condition: Condition) -> int:
+        with self._session() as s:
+            condition_table = ConditionTable(
+                user_id=condition.user_id,
+                cost_per_request=condition.cost_per_request,
+                max_request_count_per_month=condition.max_request_count_per_month
+            )
+            s.add(condition_table)
+            s.commit()
+            s.refresh(condition_table)
+            return condition_table.id
