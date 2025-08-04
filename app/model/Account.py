@@ -10,9 +10,8 @@ class Role(Enum):
 
 @dataclass(frozen=True)
 class Account:
-    id: str
     name: str
     email: str
     role: Role
     creation_date: datetime
-    hashed_password: str
+    id: int | None = None

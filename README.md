@@ -16,3 +16,13 @@ https://huggingface.co/geolocal/StreetCLIP
 * Заполнить .env файл из шаблона .env.template
 * Выполнить docker compose build
 * Выполнить docker compose up
+
+
+## Запуск тестов
+Из директории app/
+
+python3 -m pytest tests/ -v
+
+Или используя скрипт
+
+python3 tests.py
