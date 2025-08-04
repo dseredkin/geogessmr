@@ -4,6 +4,6 @@ from decimal import Decimal
 
 @dataclass(frozen=True)
 class Balance:
-    id: str
-    owner_id: str
+    owner_id: int
     amount: Decimal
+    id: int | None = None

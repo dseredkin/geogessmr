@@ -11,12 +11,12 @@ class TransactionType(Enum):
 
 @dataclass(frozen=True)
 class Transaction:
-    id: str
     amount: Decimal
-    balance_id: str
+    balance_id: int
     # Номер ML задачи
-    task_id: str
+    task_id: int
     timestamp: datetime
+    id: int | None = None
 
     @property
     def transaction_type(self) -> TransactionType:
