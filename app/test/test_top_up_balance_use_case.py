@@ -15,8 +15,10 @@ class TestTopUpBalanceUseCase:
         return TopUpBalanceUseCase(balance_repository, transaction_repository)
 
     @pytest.fixture
-    def register_use_case(self, account_repository, balance_repository, condition_repository, transaction_repository, password_hasher, jwt_service):
-        return RegisterAccountUseCase(account_repository, balance_repository, condition_repository, transaction_repository, password_hasher, jwt_service)
+    def register_use_case(self, account_repository, balance_repository, condition_repository, transaction_repository,
+                          password_hasher, jwt_service):
+        return RegisterAccountUseCase(account_repository, balance_repository, condition_repository,
+                                      transaction_repository, password_hasher, jwt_service)
 
     def test_successful_topup(self, topup_use_case, balance_repository, session):
         initial_amount = Decimal("1000.50")

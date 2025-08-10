@@ -20,7 +20,6 @@ class Settings(BaseSettings):
     jwt_algorithm: str | None = None
     jwt_expire_minutes: int | None = None
 
-
     class Config:
         env_file = "../.env"
         env_file_encoding = "utf‑8"

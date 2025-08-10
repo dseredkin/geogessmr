@@ -1,6 +1,9 @@
+from io import BytesIO
+
+from PIL import Image as PILImage
 from api.middleware.auth import get_current_user_id
 from api.schemas.prediction import (
-    PredictionRequest, PredictionResponse, MLTaskResponse, PredictionHistoryResponse
+    PredictionRequest, PredictionResponse, MLTaskResponse, PredictionHistoryResponse, PredictionEnqueueResponse
 )
 from di.dependencies import get_guess_geo_usecase, get_ml_task_repository, get_file_storage
 from fastapi import APIRouter, HTTPException, UploadFile, File, Depends
@@ -12,7 +15,7 @@ from usecase.guess_geo_use_case import GuessGeoUseCase
 router = APIRouter(prefix="/prediction", tags=["Prediction"])
 
 
-@router.post("/predict", response_model=PredictionResponse)
+@router.post("/predict", response_model=PredictionEnqueueResponse)
 async def predict_country_async(
         file: UploadFile = File(...),
         user_id: int = Depends(get_current_user_id),
@@ -25,6 +28,11 @@ async def predict_country_async(
     try:
         image_data = await file.read()
 
+        try:
+            PILImage.open(BytesIO(image_data)).verify()
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid or corrupted image file")
+
         file_id = file_storage.save_image(image_data, file.filename)
 
         image_from_storage = file_storage.get_image(file_id)
@@ -34,12 +42,12 @@ async def predict_country_async(
             data=image_from_storage
         )
 
-        country = guess_geo_usecase.execute(user_id, image)
+        task_id = guess_geo_usecase.execute(user_id, image)
 
-        return PredictionResponse(
-            id=0,
-            country_name=country.name,
-            confidence=None
+        return PredictionEnqueueResponse(
+            task_id=task_id,
+            status="queued",
+            message="Prediction task has been queued for processing"
         )
 
     except ValueError as e:

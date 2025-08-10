@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 
 from adapter.repository.account_repository import AccountRepository
@@ -6,11 +7,14 @@ from adapter.repository.condition_repository import ConditionRepository
 from adapter.repository.ml_task_repository import MLTaskRepository
 from adapter.repository.transaction_repository import TransactionRepository
 from fastapi import Depends
+from infrastructure.messaging.rabbitmq_publisher import RabbitMQPublisher
 from interface.account_repository_interface import AccountRepositoryInterface
 from interface.balance_repository_interface import BalanceRepositoryInterface
 from interface.condition_repository_interface import ConditionRepositoryInterface
 from interface.ml_task_repository_interface import MLTaskRepositoryInterface
+from interface.task_queue_publisher_interface import TaskQueuePublisherInterface
 from interface.transaction_repository_interface import TransactionRepositoryInterface
+from service.choice_provider import ChoiceProvider
 from service.file_storage import FileStorage
 from service.jwt_service import JWTService
 from service.password_hasher import PasswordHasher
@@ -68,6 +72,16 @@ def get_file_storage() -> FileStorage:
     return FileStorage()
 
 
+def get_task_queue_publisher(settings: Settings = Depends(get_settings)) -> TaskQueuePublisherInterface:
+    queue_name = getattr(settings, 'rabbitmq_queue', os.getenv('RABBITMQ_QUEUE', 'ml_tasks'))
+    rabbitmq_host = getattr(settings, 'rabbitmq_host', os.getenv('RABBITMQ_HOST', 'rabbitmq'))
+    rabbitmq_port = getattr(settings, 'rabbitmq_port', int(os.getenv('RABBITMQ_PORT', '5672')))
+    rabbitmq_username = getattr(settings, 'rabbitmq_username', os.getenv('RABBITMQ_USERNAME', 'guest'))
+    rabbitmq_password = getattr(settings, 'rabbitmq_password', os.getenv('RABBITMQ_PASSWORD', 'guest'))
+    rabbitmq_url = f"amqp://{rabbitmq_username}:{rabbitmq_password}@{rabbitmq_host}:{rabbitmq_port}/"
+    return RabbitMQPublisher(queue_name, rabbitmq_url)
+
+
 def get_register_account_usecase(
         account_repo: AccountRepositoryInterface = Depends(get_account_repository),
         balance_repo: BalanceRepositoryInterface = Depends(get_balance_repository),
@@ -110,16 +124,12 @@ def get_guess_geo_usecase(
         balance_repo: BalanceRepositoryInterface = Depends(get_balance_repository),
         condition_repo: ConditionRepositoryInterface = Depends(get_condition_repository),
         ml_task_repo: MLTaskRepositoryInterface = Depends(get_ml_task_repository),
-        transaction_repo: TransactionRepositoryInterface = Depends(get_transaction_repository)
+        transaction_repo: TransactionRepositoryInterface = Depends(get_transaction_repository),
+        task_queue_publisher: TaskQueuePublisherInterface = Depends(get_task_queue_publisher)
 ):
     from usecase.guess_geo_use_case import GuessGeoUseCase
-    from unittest.mock import Mock
-
-    mock_model = Mock()
-    mock_model.predict.return_value = Mock(country_name="Russia")
-
     return GuessGeoUseCase(
-        balance_repo, condition_repo, mock_model, ml_task_repo, transaction_repo
+        balance_repo, condition_repo, ml_task_repo, transaction_repo, task_queue_publisher, ChoiceProvider()
     )
 
 

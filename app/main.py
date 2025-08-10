@@ -7,10 +7,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from adapter.model.base import Base
-from di.dependencies import get_engine, get_settings
-from api.routers import auth, balance, prediction, admin
-from api.middleware.logging import LoggingMiddleware
 from api.exceptions.handlers import register_exception_handlers
+from api.middleware.logging import LoggingMiddleware
+from api.routers import auth, balance, prediction, admin
+from di.dependencies import get_engine, get_settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s — %(name)s — %(levelname)s — %(message)s")
 logger = logging.getLogger(__name__)

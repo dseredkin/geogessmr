@@ -6,8 +6,8 @@ from adapter.repository.condition_repository import ConditionRepository
 from adapter.repository.ml_task_repository import MLTaskRepository
 from adapter.repository.recognition_history_item_repository import RecognitionHistoryItemRepository
 from adapter.repository.transaction_repository import TransactionRepository
-from service.password_hasher import PasswordHasher
 from service.jwt_service import JWTService
+from service.password_hasher import PasswordHasher
 from settings import Settings
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
