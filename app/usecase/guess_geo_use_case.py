@@ -22,15 +22,17 @@ class GuessGeoUseCase:
                  ml_task_repository: MLTaskRepositoryInterface,
                  transaction_repository: TransactionRepositoryInterface,
                  task_queue_publisher: TaskQueuePublisherInterface,
-                 choice_provider: ChoiceProvider):
+                 choice_provider: ChoiceProvider,
+                 model: GeoRecognitionModel = None):
         self._balance_repository = balance_repository
         self._condition_repository = condition_repository
         self._ml_task_repository = ml_task_repository
         self._transaction_repository = transaction_repository
         self._task_queue_publisher = task_queue_publisher
         self._choice_provider = choice_provider
+        self._model = model
 
-    def execute(self, user_id: int, image: Image, choices: list[str] = None) -> int:
+    def execute(self, user_id: int, image: Image, choices: list[str] = None):
         if choices is None:
             choices = self._choice_provider.get_choices() or [
                 "San Jose", "San Diego", "Los Angeles", "Las Vegas", "San Francisco", "London"
@@ -66,9 +68,29 @@ class GuessGeoUseCase:
                 timestamp=datetime.now(),
             ))
 
-            self._ml_task_repository.update_status(task_id, TaskStatus.RUNNING)
-            self._task_queue_publisher.publish_task(task_id, image.id, choices)
-            return task_id
+            if self._model:
+                prediction = self._model.predict(image, choices)
+                self._ml_task_repository.update_status(task_id, TaskStatus.SUCCEEDED, prediction)
+                return Country(name=prediction.country_name)
+            else:
+                self._ml_task_repository.update_status(task_id, TaskStatus.RUNNING)
+                self._task_queue_publisher.publish_task(task_id, image.id, choices)
+                return task_id
         except Exception as e:
             self._ml_task_repository.update_status(task_id, TaskStatus.FAILED)
+            try:
+                tx = self._transaction_repository.get_by_task_id(task_id)
+                if tx and tx.amount < 0:
+                    current_balance = self._balance_repository.get_by_id(tx.balance_id)
+                    if current_balance:
+                        refund_amount = -tx.amount
+                        self._balance_repository.update_amount(current_balance.id, current_balance.amount + refund_amount)
+                        self._transaction_repository.add_transaction(Transaction(
+                            amount=refund_amount,
+                            balance_id=current_balance.id,
+                            task_id=None,
+                            timestamp=datetime.now(),
+                        ))
+            except Exception:
+                pass
             raise e

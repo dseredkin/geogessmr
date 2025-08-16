@@ -1,10 +1,12 @@
 import json
 import logging
+from datetime import datetime
 
 import pika
 from adapter.ml.street_clip_model_adapter import StreetClipAdapter
 from model.image import Image
 from model.ml_task import TaskStatus
+from model.transaction import Transaction
 from service.file_storage import FileStorage
 
 logger = logging.getLogger(__name__)
@@ -12,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 class RabbitMQWorker:
     def __init__(self, queue_name: str, rabbitmq_url: str, ml_task_repository,
-                 storage_path: str = "/app/storage/images"):
+                 balance_repository, transaction_repository, storage_path: str = "/app/storage/images"):
         self.queue_name = queue_name
         self.rabbitmq_url = rabbitmq_url
         self.connection = pika.BlockingConnection(pika.URLParameters(rabbitmq_url))
@@ -21,10 +23,11 @@ class RabbitMQWorker:
         self.adapter = StreetClipAdapter()
         self.file_storage = FileStorage(storage_path)
         self.ml_task_repository = ml_task_repository
+        self.balance_repository = balance_repository
+        self.transaction_repository = transaction_repository
 
     def start(self):
         def callback(ch, method, properties, body):
-            data = None
             task_id = None
             try:
                 logger.info(f"Received message: {body.decode()}")
@@ -55,11 +58,49 @@ class RabbitMQWorker:
                 logger.error("Image file not found")
                 if task_id:
                     self.ml_task_repository.update_status(task_id, TaskStatus.FAILED)
+                    try:
+                        tx = self.transaction_repository.get_by_task_id(task_id)
+                        if tx and tx.amount < 0:
+                            txs = self.transaction_repository.get_by_balance_id(tx.balance_id)
+                            if not any(t.amount == -tx.amount for t in txs):
+                                balance = self.balance_repository.get_by_id(tx.balance_id)
+                                if balance:
+                                    refund_amount = -tx.amount
+                                    self.balance_repository.update_amount(balance.id, balance.amount + refund_amount)
+                                    self.transaction_repository.add_transaction(
+                                        Transaction(
+                                            amount=refund_amount,
+                                            balance_id=balance.id,
+                                            task_id=None,
+                                            timestamp=datetime.now(),
+                                        )
+                                    )
+                    except Exception:
+                        pass
                 ch.basic_nack(delivery_tag=method.delivery_tag, requeue=False)
             except Exception as e:
                 logger.exception(f"Error processing message: {e}")
                 if task_id:
                     self.ml_task_repository.update_status(task_id, TaskStatus.FAILED)
+                    try:
+                        tx = self.transaction_repository.get_by_task_id(task_id)
+                        if tx and tx.amount < 0:
+                            txs = self.transaction_repository.get_by_balance_id(tx.balance_id)
+                            if not any(t.amount == -tx.amount for t in txs):
+                                balance = self.balance_repository.get_by_id(tx.balance_id)
+                                if balance:
+                                    refund_amount = -tx.amount
+                                    self.balance_repository.update_amount(balance.id, balance.amount + refund_amount)
+                                    self.transaction_repository.add_transaction(
+                                        Transaction(
+                                            amount=refund_amount,
+                                            balance_id=balance.id,
+                                            task_id=None,
+                                            timestamp=datetime.now(),
+                                        )
+                                    )
+                    except Exception:
+                        pass
                 ch.basic_nack(delivery_tag=method.delivery_tag, requeue=False)
 
         self.channel.basic_qos(prefetch_count=1)

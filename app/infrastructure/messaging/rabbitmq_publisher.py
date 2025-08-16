@@ -51,7 +51,6 @@ class RabbitMQPublisher(TaskQueuePublisherInterface):
             )
             print(f"Task published for image {image_id}, task_id {task_id}")
         except Exception:
-            # try one reconnect and resend
             self._ensure_connection()
             self.channel.basic_publish(
                 exchange='',
