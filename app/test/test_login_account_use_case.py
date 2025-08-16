@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 
 import pytest
-from model.jwt_token import JWTToken
 from model.credentials import Credentials
+from model.jwt_token import JWTToken
 from usecase.login_account_use_case import LoginAccountUseCase
 from usecase.register_account_use_case import RegisterAccountUseCase
 
@@ -14,8 +14,10 @@ class TestLoginAccountUseCase:
         return LoginAccountUseCase(account_repository, password_hasher, jwt_service)
 
     @pytest.fixture
-    def register_use_case(self, account_repository, balance_repository, condition_repository, transaction_repository, password_hasher, jwt_service):
-        return RegisterAccountUseCase(account_repository, balance_repository, condition_repository, transaction_repository, password_hasher, jwt_service)
+    def register_use_case(self, account_repository, balance_repository, condition_repository, transaction_repository,
+                          password_hasher, jwt_service):
+        return RegisterAccountUseCase(account_repository, balance_repository, condition_repository,
+                                      transaction_repository, password_hasher, jwt_service)
 
     def test_successful_login(self, login_use_case, register_use_case):
         email = "anna.kuznetsova@gmail.com"
