@@ -11,7 +11,6 @@ class PredictionRequest(BaseModel):
 class PredictionResponse(BaseModel):
     id: int = Field(..., description="Prediction ID")
     country_name: str = Field(..., description="Country name")
-    confidence: Optional[float] = Field(None, description="Prediction confidence")
 
 
 class MLTaskResponse(BaseModel):

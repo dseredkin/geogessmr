@@ -4,6 +4,8 @@ import os
 import time
 
 from adapter.repository.ml_task_repository import MLTaskRepository
+from adapter.repository.balance_repository import BalanceRepository
+from adapter.repository.transaction_repository import TransactionRepository
 from di.dependencies import get_sessionmaker
 from infrastructure.messaging.rabbitmq_worker import RabbitMQWorker
 
@@ -34,10 +36,14 @@ def main():
     try:
         session_factory = get_sessionmaker()
         ml_task_repository = MLTaskRepository(session_factory)
+        balance_repository = BalanceRepository(session_factory)
+        transaction_repository = TransactionRepository(session_factory)
         worker = RabbitMQWorker(
             queue_name="ml_tasks",
             rabbitmq_url=rabbitmq_url,
             ml_task_repository=ml_task_repository,
+            balance_repository=balance_repository,
+            transaction_repository=transaction_repository,
             storage_path=images_storage_path
         )
         logger.info(f"Worker {worker_id} started, waiting for messages...")

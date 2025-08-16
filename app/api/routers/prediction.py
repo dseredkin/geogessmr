@@ -74,7 +74,6 @@ async def get_prediction_history(
                 prediction_response = PredictionResponse(
                     id=task.result.id if hasattr(task.result, 'id') else 0,
                     country_name=task.result.country_name,
-                    confidence=getattr(task.result, 'confidence', None)
                 )
 
             task_response = MLTaskResponse(
@@ -92,3 +91,38 @@ async def get_prediction_history(
 
     except Exception as e:
         raise HTTPException(status_code=500, detail="Error retrieving prediction history")
+
+
+@router.get("/task/{task_id}", response_model=MLTaskResponse)
+async def get_task_status(
+        task_id: int,
+        user_id: int = Depends(get_current_user_id),
+        ml_task_repo: MLTaskRepositoryInterface = Depends(get_ml_task_repository)
+):
+    try:
+        task = ml_task_repo.get_by_id(task_id)
+        if not task:
+            raise HTTPException(status_code=404, detail="Task not found")
+        if task.user_id != user_id:
+            raise HTTPException(status_code=403, detail="Forbidden")
+
+        prediction_response = None
+        if task.result:
+            prediction_response = PredictionResponse(
+                id=task.result.id if hasattr(task.result, 'id') else 0,
+                country_name=task.result.country_name,
+            )
+
+        return MLTaskResponse(
+            id=task.id,
+            user_id=task.user_id,
+            image_id=task.image_id,
+            model_name=task.model_name,
+            status=task.status.name,
+            created_at=task.created_at,
+            result=prediction_response
+        )
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=500, detail="Error retrieving task status")
