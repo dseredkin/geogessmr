@@ -1,5 +1,3 @@
-from typing import List
-
 from api.schemas.balance import BalanceResponse
 from api.schemas.common import SuccessResponse
 from api.schemas.prediction import MLTaskResponse

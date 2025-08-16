@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Literal
 
 from pydantic import BaseModel, Field
 
@@ -11,7 +11,6 @@ class PredictionRequest(BaseModel):
 class PredictionResponse(BaseModel):
     id: int = Field(..., description="Prediction ID")
     country_name: str = Field(..., description="Country name")
-    confidence: Optional[float] = Field(None, description="Prediction confidence")
 
 
 class MLTaskResponse(BaseModel):
@@ -26,3 +25,9 @@ class MLTaskResponse(BaseModel):
 
 class PredictionHistoryResponse(BaseModel):
     tasks: list[MLTaskResponse] = Field(..., description="Prediction task history")
+
+
+class PredictionEnqueueResponse(BaseModel):
+    task_id: int = Field(..., description="Task ID")
+    status: Literal["queued"] = Field(..., description="Queueing status")
+    message: str = Field(..., description="Message")

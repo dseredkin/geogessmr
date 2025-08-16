@@ -4,6 +4,7 @@ from typing import Optional, List, Union
 from adapter.model.ml_task_table import MLTaskTable
 from interface.ml_task_repository_interface import MLTaskRepositoryInterface
 from model.ml_task import MLTask, TaskStatus
+from model.prediction import Prediction
 
 
 class MLTaskRepository(MLTaskRepositoryInterface):
@@ -16,6 +17,15 @@ class MLTaskRepository(MLTaskRepositoryInterface):
 
     @staticmethod
     def _to_task(row: MLTaskTable) -> MLTask:
+        deserialized_result = None
+        if row.result:
+            try:
+                data = json.loads(row.result)
+                country_name = data.get("country_name") if isinstance(data, dict) else None
+                if country_name:
+                    deserialized_result = Prediction(country_name=country_name)
+            except Exception:
+                deserialized_result = None
         return MLTask(
             id=row.id,
             user_id=row.user_id,
@@ -23,7 +33,7 @@ class MLTaskRepository(MLTaskRepositoryInterface):
             model_name=row.model_name,
             created_at=row.created_at,
             status=TaskStatus(row.status),
-            result=row.result or None,
+            result=deserialized_result,
         )
 
     def add_task(self, task: MLTask) -> int:

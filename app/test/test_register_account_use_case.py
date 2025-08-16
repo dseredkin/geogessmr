@@ -9,8 +9,10 @@ from usecase.register_account_use_case import RegisterAccountUseCase
 class TestRegisterAccountUseCase:
 
     @pytest.fixture
-    def use_case(self, account_repository, balance_repository, condition_repository, transaction_repository, password_hasher, jwt_service):
-        return RegisterAccountUseCase(account_repository, balance_repository, condition_repository, transaction_repository, password_hasher, jwt_service)
+    def use_case(self, account_repository, balance_repository, condition_repository, transaction_repository,
+                 password_hasher, jwt_service):
+        return RegisterAccountUseCase(account_repository, balance_repository, condition_repository,
+                                      transaction_repository, password_hasher, jwt_service)
 
     def test_register_new_user(self, use_case, session):
         credentials = Credentials(

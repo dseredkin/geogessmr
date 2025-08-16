@@ -24,12 +24,20 @@ class TestGuessGeoUseCase:
     @pytest.fixture
     def guess_geo_use_case(self, mock_model, balance_repository, ml_task_repository,
                            condition_repository, transaction_repository):
+        from unittest.mock import Mock
+        from service.choice_provider import ChoiceProvider
+        
+        mock_publisher = Mock()
+        choice_provider = ChoiceProvider()
+        
         return GuessGeoUseCase(
-            model=mock_model,
             balance_repository=balance_repository,
-            ml_task_repository=ml_task_repository,
             condition_repository=condition_repository,
-            transaction_repository=transaction_repository
+            ml_task_repository=ml_task_repository,
+            transaction_repository=transaction_repository,
+            task_queue_publisher=mock_publisher,
+            choice_provider=choice_provider,
+            model=mock_model
         )
 
     @pytest.fixture
@@ -65,7 +73,7 @@ class TestGuessGeoUseCase:
 
         assert isinstance(result, Country)
         assert result.name == "Russia"
-        mock_model.predict.assert_called_once_with(image=sample_image)
+        mock_model.predict.assert_called_once_with(sample_image, ['San Jose', 'San Diego', 'Los Angeles', 'Las Vegas', 'San Francisco', 'London'])
 
     def test_user_condition_not_found(self, guess_geo_use_case, sample_image):
         user_id = 999
