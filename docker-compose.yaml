@@ -20,6 +20,18 @@ services:
       retries: 3
       start_period: 20s
 
+  frontend:
+    build: ./frontend/
+    container_name: frontend_container
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - backend
+
   web-proxy:
     image: nginx:1.29.0
     container_name: nginx_container
