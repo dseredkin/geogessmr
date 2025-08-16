@@ -10,17 +10,7 @@ from usecase.top_up_balance_use_case import TopUpBalanceUseCase
 
 class TestTopUpBalanceUseCase:
 
-    @pytest.fixture
-    def topup_use_case(self, balance_repository, transaction_repository):
-        return TopUpBalanceUseCase(balance_repository, transaction_repository)
-
-    @pytest.fixture
-    def register_use_case(self, account_repository, balance_repository, condition_repository, transaction_repository,
-                          password_hasher, jwt_service):
-        return RegisterAccountUseCase(account_repository, balance_repository, condition_repository,
-                                      transaction_repository, password_hasher, jwt_service)
-
-    def test_successful_topup(self, topup_use_case, balance_repository, session):
+    def test_successful_topup_updates_balance_amount(self, topup_use_case, balance_repository):
         initial_amount = Decimal("1000.50")
         topup_amount = Decimal("500.25")
 
@@ -31,6 +21,15 @@ class TestTopUpBalanceUseCase:
 
         updated_balance = balance_repository.get_by_id(balance_id)
         assert updated_balance.amount == initial_amount + topup_amount
+
+    def test_successful_topup_persists_to_database(self, topup_use_case, balance_repository, session):
+        initial_amount = Decimal("1000.50")
+        topup_amount = Decimal("500.25")
+
+        balance = Balance(owner_id=1, amount=initial_amount)
+        balance_id = balance_repository.add_balance(balance)
+
+        topup_use_case.execute(topup_amount, 1)
 
         db_record = session.get(BalanceTable, balance_id)
         assert db_record.amount == initial_amount + topup_amount
@@ -57,6 +56,14 @@ class TestTopUpBalanceUseCase:
 
         balance = balance_repository.get_by_owner_id(user_id)
         assert balance is not None
+
+    def test_nonexistent_user_balance_has_correct_amount(self, topup_use_case, balance_repository):
+        user_id = 999
+        topup_amount = Decimal("100.00")
+
+        topup_use_case.execute(topup_amount, user_id)
+
+        balance = balance_repository.get_by_owner_id(user_id)
         assert balance.amount == topup_amount
 
     def test_multiple_topups_accumulate(self, topup_use_case, balance_repository, session):
