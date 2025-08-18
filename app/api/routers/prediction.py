@@ -17,7 +17,7 @@ router = APIRouter(prefix="/prediction", tags=["Prediction"])
 
 
 @router.post("/predict", response_model=PredictionEnqueueResponse)
-async def predict_country_async(
+async def predict_location_async(
         file: UploadFile = File(...),
         user_id: int = Depends(get_current_user_id),
         guess_geo_usecase: GuessGeoUseCase = Depends(get_guess_geo_usecase),
@@ -73,7 +73,7 @@ async def get_prediction_history(
             if task.result:
                 prediction_response = PredictionResponse(
                     id=task.result.id if hasattr(task.result, 'id') else 0,
-                    country_name=task.result.country_name,
+                    location_name=task.result.location_name,
                 )
 
             task_response = MLTaskResponse(
@@ -110,7 +110,7 @@ async def get_task_status(
         if task.result:
             prediction_response = PredictionResponse(
                 id=task.result.id if hasattr(task.result, 'id') else 0,
-                country_name=task.result.country_name,
+                location_name=task.result.location_name,
             )
 
         return MLTaskResponse(

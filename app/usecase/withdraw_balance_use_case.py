@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from interface.balance_repository_interface import BalanceRepositoryInterface
 from interface.transaction_repository_interface import TransactionRepositoryInterface
-from model.transaction import Transaction
+from model.transaction import Transaction, TransactionType
 
 
 class WithdrawBalanceUseCase:
@@ -29,7 +29,8 @@ class WithdrawBalanceUseCase:
         transaction = Transaction(
             amount=-amount,
             balance_id=balance.id,
-            task_id=0,
+            task_id=None,
             timestamp=datetime.now(),
+            transaction_type=TransactionType.DEBIT,
         )
         self._transaction_repository.add_transaction(transaction)

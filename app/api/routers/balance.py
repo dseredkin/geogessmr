@@ -106,7 +106,7 @@ async def get_balance_history(
                 balance_id=tx.balance_id,
                 task_id=tx.task_id,
                 timestamp=tx.timestamp,
-                transaction_type=tx.transaction_type.name
+                transaction_type=tx.transaction_type.name if tx.transaction_type else "UNKNOWN"
             )
             for tx in transactions
         ]

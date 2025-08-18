@@ -1,0 +1,512 @@
+Countries
+Egypt
+Nigeria
+Democratic Republic of the Congo
+South Africa
+Kenya
+Ethiopia
+Morocco
+Algeria
+Tanzania
+Ghana
+Senegal
+Angola
+Cote d'Ivoire
+Cameroon
+Rwanda
+Uganda
+Burundi
+Mozambique
+Zimbabwe
+Zambia
+Namibia
+Botswana
+Madagascar
+Tunisia
+Libya
+Sudan
+South Sudan
+Sierra Leone
+Liberia
+Mauritania
+Benin
+Togo
+Niger
+Burkina Faso
+Cabo Verde
+Mauritius
+Seychelles
+Japan
+South Korea
+China
+Taiwan
+Singapore
+Thailand
+Vietnam
+Malaysia
+Indonesia
+Philippines
+Bangladesh
+India
+Pakistan
+Nepal
+Sri Lanka
+Maldives
+Bhutan
+Mongolia
+Turkey
+Uzbekistan
+Kyrgyzstan
+Tajikistan
+Kazakhstan
+Armenia
+Georgia
+Azerbaijan
+Iran
+Iraq
+Saudi Arabia
+United Arab Emirates
+Qatar
+Bahrain
+Oman
+Kuwait
+Jordan
+Lebanon
+Syria
+Yemen
+Israel
+United States
+Canada
+Mexico
+Guatemala
+El Salvador
+Honduras
+Nicaragua
+Costa Rica
+Panama
+Belize
+Cuba
+Dominican Republic
+Haiti
+Jamaica
+Bahamas
+Barbados
+Argentina
+Chile
+Peru
+Colombia
+Ecuador
+Bolivia
+Paraguay
+Uruguay
+Venezuela
+Brazil
+United Kingdom
+Ireland
+France
+Germany
+Spain
+Italy
+Netherlands
+Belgium
+Austria
+Switzerland
+Portugal
+Greece
+Romania
+Bulgaria
+Serbia
+Croatia
+Slovenia
+Slovakia
+Czechia
+Denmark
+Norway
+Sweden
+Finland
+Estonia
+Latvia
+Lithuania
+Luxembourg
+Malta
+Cyprus
+Iceland
+Ukraine
+Moldova
+Belarus
+Bosnia and Herzegovina
+North Macedonia
+Albania
+Montenegro
+Kosovo
+Andorra
+Monaco
+San Marino
+Russia
+Australia
+New Zealand
+Fiji
+Papua New Guinea
+Samoa
+Tonga
+Solomon Islands
+Vanuatu
+
+Cities
+Cairo
+Lagos
+Kinshasa
+Johannesburg
+Nairobi
+Addis Ababa
+Casablanca
+Algiers
+Dar es Salaam
+Accra
+Dakar
+Luanda
+Alexandria
+Giza
+Abuja
+Kano
+Port Harcourt
+Kumasi
+Abidjan
+Yaounde
+Douala
+Kigali
+Kampala
+Bujumbura
+Maputo
+Harare
+Lusaka
+Windhoek
+Gaborone
+Cape Town
+Pretoria
+Durban
+Antananarivo
+Rabat
+Marrakesh
+Tunis
+Tripoli
+Khartoum
+Juba
+Freetown
+Monrovia
+Nouakchott
+Cotonou
+Lome
+Niamey
+Ouagadougou
+Praia
+Port Louis
+Victoria
+Tokyo
+Yokohama
+Osaka
+Nagoya
+Sapporo
+Fukuoka
+Seoul
+Busan
+Incheon
+Beijing
+Shanghai
+Shenzhen
+Guangzhou
+Chengdu
+Chongqing
+Wuhan
+Xi'an
+Hangzhou
+Nanjing
+Tianjin
+Hong Kong
+Taipei
+Kaohsiung
+New Taipei
+Singapore
+Bangkok
+Chiang Mai
+Hanoi
+Ho Chi Minh City
+Da Nang
+Kuala Lumpur
+George Town
+Jakarta
+Surabaya
+Bandung
+Manila
+Quezon City
+Davao City
+Dhaka
+Chattogram
+Kolkata
+Mumbai
+Delhi
+Bengaluru
+Chennai
+Hyderabad
+Ahmedabad
+Pune
+Jaipur
+Karachi
+Lahore
+Islamabad
+Kathmandu
+Pokhara
+Colombo
+Kandy
+Male
+Thimphu
+Ulaanbaatar
+Astana
+Istanbul
+Ankara
+Izmir
+Antalya
+Tashkent
+Samarkand
+Bukhara
+Bishkek
+Osh
+Dushanbe
+Almaty
+Shymkent
+Yerevan
+Tbilisi
+Baku
+Tehran
+Isfahan
+Mashhad
+Shiraz
+Tabriz
+Baghdad
+Basra
+Erbil
+Riyadh
+Jeddah
+Mecca
+Medina
+Dubai
+Abu Dhabi
+Sharjah
+Doha
+Manama
+Muscat
+Kuwait City
+Amman
+Beirut
+Damascus
+Aden
+Sana'a
+Jerusalem
+Tel Aviv
+New York
+Los Angeles
+Chicago
+Houston
+Phoenix
+Philadelphia
+San Antonio
+San Diego
+Dallas
+San Jose
+Austin
+Jacksonville
+San Francisco
+Seattle
+Denver
+Boston
+Detroit
+Portland
+Nashville
+Baltimore
+Washington, D.C.
+Toronto
+Montreal
+Vancouver
+Ottawa
+Calgary
+Edmonton
+Quebec City
+Winnipeg
+Hamilton
+Mexico City
+Guadalajara
+Monterrey
+Puebla
+Tijuana
+Leon
+Merida
+Cancun
+Guatemala City
+San Salvador
+Tegucigalpa
+Managua
+Panama City
+Belize City
+Havana
+Santo Domingo
+Port-au-Prince
+San Juan
+Kingston
+Nassau
+Bridgetown
+Buenos Aires
+Cordoba
+Rosario
+Mendoza
+Mar del Plata
+Santiago
+Valparaiso
+Concepcion
+Lima
+Arequipa
+Cusco
+Bogota
+Medellin
+Cali
+Barranquilla
+Cartagena
+Quito
+Guayaquil
+Cuenca
+La Paz
+Santa Cruz de la Sierra
+Cochabamba
+Asuncion
+Ciudad del Este
+Montevideo
+Punta del Este
+Caracas
+Maracaibo
+Valencia
+Brasilia
+Sao Paulo
+Rio de Janeiro
+Belo Horizonte
+Salvador
+Fortaleza
+Recife
+Curitiba
+Porto Alegre
+Goiania
+Manaus
+Belem
+London
+Manchester
+Birmingham
+Edinburgh
+Glasgow
+Dublin
+Paris
+Lyon
+Marseille
+Lille
+Berlin
+Munich
+Hamburg
+Frankfurt
+Cologne
+Stuttgart
+Dusseldorf
+Madrid
+Barcelona
+Seville
+Rome
+Milan
+Naples
+Turin
+Venice
+Amsterdam
+Rotterdam
+The Hague
+Brussels
+Antwerp
+Vienna
+Salzburg
+Zurich
+Geneva
+Bern
+Lisbon
+Porto
+Athens
+Thessaloniki
+Bucharest
+Cluj-Napoca
+Sofia
+Belgrade
+Zagreb
+Ljubljana
+Bratislava
+Prague
+Brno
+Copenhagen
+Oslo
+Stockholm
+Gothenburg
+Helsinki
+Tallinn
+Riga
+Vilnius
+Luxembourg
+Valletta
+Nicosia
+Limassol
+Reykjavik
+Kyiv
+Lviv
+Odesa
+Chisinau
+Minsk
+Sarajevo
+Skopje
+Tirana
+Podgorica
+Pristina
+Andorra la Vella
+Monaco
+San Marino
+Moscow
+Saint Petersburg
+Novosibirsk
+Yekaterinburg
+Nizhny Novgorod
+Kazan
+Samara
+Omsk
+Rostov-on-Don
+Ufa
+Chelyabinsk
+Krasnoyarsk
+Perm
+Voronezh
+Volgograd
+Saratov
+Krasnodar
+Tyumen
+Barnaul
+Irkutsk
+Vladivostok
+Khabarovsk
+Tomsk
+Novokuznetsk
+Sydney
+Melbourne
+Brisbane
+Perth
+Adelaide
+Canberra
+Hobart
+Gold Coast
+Auckland
+Wellington
+Christchurch
+Suva
+Port Moresby
+Apia
+Nuku'alofa
+Honiara
+Port Vila

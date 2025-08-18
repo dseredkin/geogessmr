@@ -49,7 +49,7 @@ class RabbitMQWorker:
                 logger.info("Starting ML prediction...")
                 prediction = self.adapter.predict(image, choices)
 
-                logger.info(f"Prediction completed: {prediction.country_name} for image {image_id}, task {task_id}")
+                logger.info(f"Prediction completed: {prediction.location_name} for image {image_id}, task {task_id}")
                 logger.info("Updating task status to SUCCEEDED...")
                 self.ml_task_repository.update_status(task_id, TaskStatus.SUCCEEDED, prediction)
                 logger.info("Task completed successfully")

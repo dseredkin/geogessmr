@@ -1,28 +1,27 @@
 # Geogessr
 
-## Проект для поиска координат по фото
-Цель проекта помочь пользователям определять местоположение по снимкам. Этот проект включает:
-* Web‑приложение с регистрацией и авторизацией пользователей
-* API для интеграции с сервисом
-* Управление балансом (пополнение и списание кредитов)
-* Загрузку изображений
-* Историю всех задач с деталями расхода кредитов
-* Telegram‑бота для взаимодействия через чат
+## A project for finding coordinates from photos
+The goal of the project is to help users determine a location from images. This project includes:
+* A web application with user sign-up and sign-in
+* An API for integrating with the service
+* Balance management (credit top-ups and deductions)
+* Image uploads
+* A history of all tasks with details of credit usage
 
-Предсказания будут производиться с помощью модели:
+Predictions are made by the model:
 https://huggingface.co/geolocal/StreetCLIP
 
-## Как запустить сервис
-* Заполнить .env файл из шаблона .env.template
-* Выполнить docker compose build
-* Выполнить docker compose up
+## How to run the service
+* Fill out the .env file using the .env.template template
+* Run docker compose build
+* Run docker compose up
 
+## How to fill out .env
+Most fields can be left as they are in .env.template
+For the JWT token, you can get a key at https://jwtsecrets.com, use the HS256 algorithm, and choose any expiration time
 
-## Запуск тестов
-Из директории app/
-
+## Running tests
+From the app/ directory:
 python3 -m pytest tests/ -v
-
-Или используя скрипт
-
+Or using the script:
 python3 tests.py

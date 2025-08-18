@@ -63,12 +63,9 @@ export const balanceAPI = {
 };
 
 export const predictionAPI = {
-  predict: (file: File, choices?: string[]): Promise<AxiosResponse<{ task_id: number }>> => {
+  predict: (file: File): Promise<AxiosResponse<{ task_id: number }>> => {
     const formData = new FormData();
     formData.append('file', file);
-    if (choices && choices.length > 0) {
-      formData.append('choices', choices.join(','));
-    }
     
     return api.post('/prediction/predict', formData, {
       headers: {

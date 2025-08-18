@@ -123,7 +123,7 @@ def test_image():
 @pytest.fixture
 def mock_geo_recognition_model():
     mock_model = Mock()
-    prediction = Prediction(country_name="Russia")
+            prediction = Prediction(location_name="Russia")
     mock_model.predict.return_value = prediction
     return mock_model
 

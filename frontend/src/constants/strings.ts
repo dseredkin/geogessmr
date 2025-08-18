@@ -39,7 +39,7 @@ export const STRINGS = {
   
   // Features
   FEATURE_RECOGNITION_TITLE: 'Location Recognition',
-  FEATURE_RECOGNITION_DESC: 'Upload a photo and get prediction about the country where it was taken',
+  FEATURE_RECOGNITION_DESC: 'Upload a photo and get prediction about the location where it was taken',
   FEATURE_BALANCE_TITLE: 'Balance Management',
   FEATURE_BALANCE_DESC: 'Top up balance and track credit usage',
   FEATURE_HISTORY_TITLE: 'Operation History',
@@ -49,11 +49,11 @@ export const STRINGS = {
   
   // Steps
   STEP_1_TITLE: 'Upload photo',
-  STEP_1_DESC: 'Select image from your device. Supported formats: JPG, PNG.',
+  STEP_1_DESC: 'Select image from your device.',
   STEP_2_TITLE: 'Neural network processing',
   STEP_2_DESC: 'Our machine learning model analyzes the photo and identifies terrain features.',
   STEP_3_TITLE: 'Get result',
-  STEP_3_DESC: 'System provides prediction about country of origin with confidence level.',
+  STEP_3_DESC: 'System provides prediction about location of origin with confidence level.',
   
   // Predict page
   PREDICT_TITLE: 'Location Detection by Photo',

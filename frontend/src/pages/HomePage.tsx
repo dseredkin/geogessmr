@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, DollarSign, History, Upload, Shield, Zap } from 'lucide-react';
+import { Camera, Upload, Zap } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { STRINGS, ROUTES, COLORS } from '../constants';
 
@@ -27,60 +27,6 @@ const HomePage: React.FC = () => {
           <Camera size={20} />
           {STRINGS.HOME_UPLOAD_BUTTON}
         </Link>
-      </div>
-
-      <div style={{ marginBottom: '40px' }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '32px', color: COLORS.TEXT_PRIMARY }}>
-          {STRINGS.HOME_FEATURES_TITLE}
-        </h2>
-        
-        <div className="grid grid-2">
-          <div className="card text-center">
-            <Camera size={48} style={{ color: COLORS.PRIMARY, margin: '0 auto 16px' }} />
-            <h3 style={{ marginBottom: '12px' }}>{STRINGS.FEATURE_RECOGNITION_TITLE}</h3>
-            <p style={{ color: COLORS.TEXT_SECONDARY, marginBottom: '20px' }}>
-              {STRINGS.FEATURE_RECOGNITION_DESC}
-            </p>
-            <Link to={ROUTES.PREDICT} className="btn btn-primary">
-              {STRINGS.COMMON_TRY_AGAIN}
-            </Link>
-          </div>
-
-          <div className="card text-center">
-            <DollarSign size={48} style={{ color: COLORS.SUCCESS, margin: '0 auto 16px' }} />
-            <h3 style={{ marginBottom: '12px' }}>{STRINGS.FEATURE_BALANCE_TITLE}</h3>
-            <p style={{ color: COLORS.TEXT_SECONDARY, marginBottom: '20px' }}>
-              {STRINGS.FEATURE_BALANCE_DESC}
-            </p>
-            <Link to={ROUTES.BALANCE} className="btn btn-primary">
-              {STRINGS.NAV_BALANCE}
-            </Link>
-          </div>
-
-          <div className="card text-center">
-            <History size={48} style={{ color: '#6f42c1', margin: '0 auto 16px' }} />
-            <h3 style={{ marginBottom: '12px' }}>{STRINGS.FEATURE_HISTORY_TITLE}</h3>
-            <p style={{ color: COLORS.TEXT_SECONDARY, marginBottom: '20px' }}>
-              {STRINGS.FEATURE_HISTORY_DESC}
-            </p>
-            <Link to={ROUTES.HISTORY} className="btn btn-primary">
-              {STRINGS.NAV_HISTORY}
-            </Link>
-          </div>
-
-          {user?.role === 'ADMIN' && (
-            <div className="card text-center">
-              <Shield size={48} style={{ color: COLORS.ERROR, margin: '0 auto 16px' }} />
-              <h3 style={{ marginBottom: '12px' }}>{STRINGS.FEATURE_ADMIN_TITLE}</h3>
-              <p style={{ color: COLORS.TEXT_SECONDARY, marginBottom: '20px' }}>
-                {STRINGS.FEATURE_ADMIN_DESC}
-              </p>
-              <Link to={ROUTES.ADMIN} className="btn btn-primary">
-                {STRINGS.NAV_ADMIN}
-              </Link>
-            </div>
-          )}
-        </div>
       </div>
 
       <div className="card">
