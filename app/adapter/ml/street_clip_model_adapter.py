@@ -60,7 +60,7 @@ class StreetClipAdapter(GeoRecognitionInterface):
             logits_per_image = outputs.logits_per_image
             probs = logits_per_image.softmax(dim=1)
             best_idx = probs.argmax(dim=1).item()
-            best_country = choices[best_idx]
+            best_location = choices[best_idx]
 
-        logger.info(f"Prediction completed: {best_country} (confidence: {probs[0][best_idx].item():.4f})")
-        return Prediction(country_name=best_country)
+        logger.info(f"Prediction completed: {best_location} (confidence: {probs[0][best_idx].item():.4f})")
+        return Prediction(location_name=best_location)

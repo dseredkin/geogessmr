@@ -258,7 +258,7 @@ const PredictPage: React.FC = () => {
             <div>
               {result.status === 'SUCCEEDED' && result.result ? (
                 <div className="prediction-result">
-                  <h3>🌍 {STRINGS.PREDICT_COUNTRY}: {result.result.country_name}</h3>
+                  <h3>🌍 {STRINGS.PREDICT_LOCATION}: {result.result.location_name}</h3>
                   {result.result.confidence && (
                     <p>{STRINGS.PREDICT_CONFIDENCE}: {Math.round(result.result.confidence * 100)}%</p>
                   )}

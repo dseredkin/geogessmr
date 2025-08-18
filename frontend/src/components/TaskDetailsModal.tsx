@@ -131,7 +131,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen, onClo
                 textAlign: 'center'
               }}>
                 <div style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '8px' }}>
-                  {task.result.country_name}
+                  {task.result.location_name}
                 </div>
                 {task.result.confidence && (
                   <div style={{ opacity: 0.9 }}>

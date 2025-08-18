@@ -1,5 +1,5 @@
 import json
-from typing import Optional, List, Union
+from typing import List, Optional, Union
 
 from adapter.model.ml_task_table import MLTaskTable
 from interface.ml_task_repository_interface import MLTaskRepositoryInterface
@@ -13,7 +13,10 @@ class MLTaskRepository(MLTaskRepositoryInterface):
 
     @staticmethod
     def _serialize(res):
-        return json.dumps(res.__dict__ if hasattr(res, '__dict__') else str(res)) if res else None
+        if not res:
+            return None
+        payload = res.__dict__ if hasattr(res, "__dict__") else str(res)
+        return json.dumps(payload)
 
     @staticmethod
     def _to_task(row: MLTaskTable) -> MLTask:
@@ -21,11 +24,12 @@ class MLTaskRepository(MLTaskRepositoryInterface):
         if row.result:
             try:
                 data = json.loads(row.result)
-                country_name = data.get("country_name") if isinstance(data, dict) else None
-                if country_name:
-                    deserialized_result = Prediction(country_name=country_name)
+                location_name = data.get("location_name") if isinstance(data, dict) else None
+                if location_name:
+                    deserialized_result = Prediction(location_name=location_name)
             except Exception:
                 deserialized_result = None
+
         return MLTask(
             id=row.id,
             user_id=row.user_id,
@@ -65,7 +69,7 @@ class MLTaskRepository(MLTaskRepositoryInterface):
             row = s.get(MLTaskTable, task_id)
             if not row:
                 return
-            row.status = status.value if hasattr(status, 'value') else status
+            row.status = status.value if hasattr(status, "value") else status
             if result is not None:
                 row.result = self._serialize(result)
 

@@ -10,7 +10,7 @@ class PredictionRequest(BaseModel):
 
 class PredictionResponse(BaseModel):
     id: int = Field(..., description="Prediction ID")
-    country_name: str = Field(..., description="Country name")
+    location_name: str = Field(..., description="Location name")
 
 
 class MLTaskResponse(BaseModel):

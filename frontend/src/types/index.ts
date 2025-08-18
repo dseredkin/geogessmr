@@ -29,14 +29,11 @@ export interface TransactionHistory {
   transactions: Transaction[];
 }
 
-export interface PredictionRequest {
-  file: File;
-  choices?: string[];
-}
+
 
 export interface PredictionResponse {
   id: number;
-  country_name: string;
+  location_name: string;
   confidence?: number;
 }
 

@@ -18,6 +18,7 @@ class TransactionRepository(TransactionRepositoryInterface):
                 balance_id=tx.balance_id,
                 task_id=tx.task_id,
                 timestamp=tx.timestamp,
+                transaction_type=tx.transaction_type,
             )
             s.add(row)
             s.flush()
@@ -31,6 +32,7 @@ class TransactionRepository(TransactionRepositoryInterface):
             balance_id=row.balance_id,
             task_id=row.task_id,
             timestamp=row.timestamp,
+            transaction_type=row.transaction_type,
         )
 
     def get_by_id(self, transaction_id: int) -> Optional[Transaction]:

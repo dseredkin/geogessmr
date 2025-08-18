@@ -85,7 +85,7 @@ const HistoryPage: React.FC = () => {
       task.id.toString().includes(query) ||
       task.model_name.toLowerCase().includes(query) ||
       task.status.toLowerCase().includes(query) ||
-      (task.result?.country_name?.toLowerCase().includes(query)) ||
+                                    (task.result?.location_name?.toLowerCase().includes(query)) ||
       formatDate(task.created_at).toLowerCase().includes(query)
     );
   }) || [];
@@ -290,7 +290,7 @@ const HistoryPage: React.FC = () => {
                               borderRadius: '4px',
                               fontWeight: '500'
                             }}>
-                              🌍 {task.result.country_name}
+                              🌍 {task.result.location_name}
                             </span>
                           ) : (
                             '—'

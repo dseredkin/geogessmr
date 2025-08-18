@@ -1,13 +1,13 @@
 from decimal import Decimal
 
 import pytest
-from model.country import Country
+from model.location import Location
 from model.ml_task import TaskStatus
 
 
 class TestGuessGeoUseCase:
 
-    def test_successful_geo_recognition_returns_country(
+    def test_successful_geo_recognition_returns_location(
             self,
             guess_geo_use_case_with_mock,
             test_user_condition,
@@ -18,9 +18,9 @@ class TestGuessGeoUseCase:
 
         result = guess_geo_use_case_with_mock.execute(user_id, test_image)
 
-        assert isinstance(result, Country)
+        assert isinstance(result, Location)
 
-    def test_successful_geo_recognition_returns_correct_country_name(
+    def test_successful_geo_recognition_returns_correct_location_name(
             self,
             guess_geo_use_case_with_mock,
             test_user_condition,

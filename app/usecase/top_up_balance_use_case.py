@@ -4,7 +4,7 @@ from decimal import Decimal
 from interface.balance_repository_interface import BalanceRepositoryInterface
 from interface.transaction_repository_interface import TransactionRepositoryInterface
 from model.balance import Balance
-from model.transaction import Transaction
+from model.transaction import Transaction, TransactionType
 
 
 class TopUpBalanceUseCase:
@@ -31,6 +31,7 @@ class TopUpBalanceUseCase:
             amount=amount,
             balance_id=balance.id,
             task_id=None,
-            timestamp=datetime.now()
+            timestamp=datetime.now(),
+            transaction_type=TransactionType.CREDIT,
         )
         self._transaction_repository.add_transaction(transaction)

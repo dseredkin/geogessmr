@@ -3,8 +3,8 @@ import logging
 import os
 import time
 
-from adapter.repository.ml_task_repository import MLTaskRepository
 from adapter.repository.balance_repository import BalanceRepository
+from adapter.repository.ml_task_repository import MLTaskRepository
 from adapter.repository.transaction_repository import TransactionRepository
 from di.dependencies import get_sessionmaker
 from infrastructure.messaging.rabbitmq_worker import RabbitMQWorker

@@ -7,7 +7,7 @@ from interface.ml_task_repository_interface import MLTaskRepositoryInterface
 from interface.task_queue_publisher_interface import TaskQueuePublisherInterface
 from interface.transaction_repository_interface import TransactionRepositoryInterface
 from model.balance import Balance
-from model.country import Country
+from model.location import Location
 from model.image import Image
 from model.ml_task import MLTask, TaskStatus
 from model.prediction import Prediction
@@ -71,7 +71,7 @@ class GuessGeoUseCase:
             if self._model:
                 prediction = self._model.predict(image, choices)
                 self._ml_task_repository.update_status(task_id, TaskStatus.SUCCEEDED, prediction)
-                return Country(name=prediction.country_name)
+                return Location(name=prediction.location_name)
             else:
                 self._ml_task_repository.update_status(task_id, TaskStatus.RUNNING)
                 self._task_queue_publisher.publish_task(task_id, image.id, choices)
