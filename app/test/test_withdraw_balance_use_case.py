@@ -8,19 +8,6 @@ from usecase.withdraw_balance_use_case import WithdrawBalanceUseCase
 
 class TestWithdrawBalanceUseCase:
 
-    @pytest.fixture
-    def withdraw_use_case(self, balance_repository, transaction_repository):
-        return WithdrawBalanceUseCase(balance_repository, transaction_repository)
-
-    @pytest.fixture
-    def sample_balance(self, balance_repository):
-        balance = Balance(
-            owner_id=1,
-            amount=Decimal("100.00")
-        )
-        balance_id = balance_repository.add_balance(balance)
-        return balance_repository.get_by_id(balance_id)
-
     def test_successful_withdrawal(self, withdraw_use_case, sample_balance, balance_repository):
         user_id = 1
         withdrawal_amount = Decimal("50.00")
@@ -80,7 +67,7 @@ class TestWithdrawBalanceUseCase:
         expected_balance = initial_balance - withdrawal_amount
         assert updated_balance.amount == expected_balance
 
-    def test_transaction_created_after_withdrawal(self, withdraw_use_case, sample_balance, transaction_repository):
+    def test_transaction_count_after_withdrawal(self, withdraw_use_case, sample_balance, transaction_repository):
         user_id = 1
         withdrawal_amount = Decimal("25.00")
 
@@ -88,7 +75,23 @@ class TestWithdrawBalanceUseCase:
 
         transactions = transaction_repository.get_by_balance_id(sample_balance.id)
         assert len(transactions) == 1
+
+    def test_transaction_amount_after_withdrawal(self, withdraw_use_case, sample_balance, transaction_repository):
+        user_id = 1
+        withdrawal_amount = Decimal("25.00")
+
+        withdraw_use_case.execute(withdrawal_amount, user_id)
+
+        transactions = transaction_repository.get_by_balance_id(sample_balance.id)
         assert transactions[0].amount == -withdrawal_amount
+
+    def test_transaction_task_id_after_withdrawal(self, withdraw_use_case, sample_balance, transaction_repository):
+        user_id = 1
+        withdrawal_amount = Decimal("25.00")
+
+        withdraw_use_case.execute(withdrawal_amount, user_id)
+
+        transactions = transaction_repository.get_by_balance_id(sample_balance.id)
         assert transactions[0].task_id == 0
 
     def test_multiple_withdrawals_same_user(self, withdraw_use_case, sample_balance, balance_repository):
