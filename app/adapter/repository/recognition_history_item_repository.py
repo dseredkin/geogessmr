@@ -44,7 +44,6 @@ class RecognitionHistoryItemRepository(RecognitionHistoryItemRepositoryInterface
             user_id=row.user_id,
             task=cls._task_from_json(row.task_json),
             transaction_id=row.transaction_id,
-            execution_time_ms=row.execution_time_ms,
         )
 
     def add_item(self, item: RecognitionHistoryItem) -> int:
@@ -52,7 +51,6 @@ class RecognitionHistoryItemRepository(RecognitionHistoryItemRepositoryInterface
             row = RecognitionHistoryItemTable(
                 user_id=item.user_id,
                 transaction_id=item.transaction_id,
-                execution_time_ms=item.execution_time_ms,
                 task_json=self._task_to_json(item.task),
             )
             s.add(row)

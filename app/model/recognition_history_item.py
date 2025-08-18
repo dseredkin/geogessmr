@@ -8,8 +8,6 @@ class RecognitionHistoryItem:
     user_id: int
     task: MLTask
     transaction_id: str
-    # Будем использовать timeit или какой-то другой механизм, чтобы замерять скорость работы
-    execution_time_ms: int
     id: int | None = None
 
     @property
