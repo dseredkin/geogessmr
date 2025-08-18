@@ -7,6 +7,7 @@ from api.schemas.prediction import (
 )
 from di.dependencies import get_guess_geo_usecase, get_ml_task_repository, get_file_storage
 from fastapi import APIRouter, HTTPException, UploadFile, File, Depends
+from fastapi import HTTPException as FastAPIHTTPException
 from interface.ml_task_repository_interface import MLTaskRepositoryInterface
 from model.image import Image
 from service.file_storage import FileStorage
@@ -52,6 +53,8 @@ async def predict_country_async(
 
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except FastAPIHTTPException as http_exc:
+        raise http_exc
     except Exception as e:
         raise HTTPException(status_code=500, detail="Error processing image")
 
